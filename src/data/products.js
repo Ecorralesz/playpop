@@ -7,9 +7,9 @@ import footballTossImage from '../assets/images/playpop/game/Juego-touchdown.jpe
 import lanzamientoArosImage from '../assets/images/playpop/game/Juego-throw-rings.jpeg';
 import miniGolfImage from '../assets/images/playpop/game/Juego-golf.jpeg';
 import tumbaLatasImage from '../assets/images/playpop/game/Juego-bota-latas.jpeg';
-import castilloInflableImage from '../assets/images/playpop/inflatable/Castillo 3x3.jpeg';
-import inflableToboganImage from '../assets/images/playpop/inflatable/Castillo 5x4.jpeg';
-import inflableDeportivoImage from '../assets/images/playpop/inflatable/Inflable 3en1.jpeg';
+import castilloInflableImage from '../assets/images/playpop/inflatable/Castillo 3x3.png';
+import inflableToboganImage from '../assets/images/playpop/inflatable/Castillo 5x4.png';
+import inflableDeportivoImage from '../assets/images/playpop/inflatable/Inflable 3en1.png';
 import algodonAzucarImage from '../assets/images/playpop/snack/Maquina-algodon.jpeg';
 import palomitasMaizImage from '../assets/images/playpop/snack/Maquina-palomitas.jpeg';
 import babyGymImage from '../assets/images/playpop/inflatable/Baby-gym.png';
