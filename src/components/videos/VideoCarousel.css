@@ -1,68 +1,37 @@
-.video-carousel__toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
+.video-carousel.video-reels {
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.5rem, 2.5vw, 2rem) 0.5rem;
+  border-radius: var(--radius-md);
+  container-type: inline-size;
 }
-
-.video-carousel__navigation {
-  display: flex;
-  gap: var(--space-3);
+.video-carousel .video-reels__stage {
+  max-width: min(100%, 62rem, 105svh);
 }
-
-.video-carousel__navigation button {
-  width: 3rem;
-  height: 3rem;
-  color: var(--color-primary-dark);
-  background: var(--color-white);
-  border: 1px solid var(--color-primary);
-  border-radius: 50%;
+.video-carousel .video-reels__track {
+  touch-action: pan-y pinch-zoom;
 }
-
-.video-carousel__navigation button:disabled {
-  opacity: 0.45;
+.video-carousel [data-featured='true'] .video-reels__poster {
+  box-shadow: 0 0 0 2px var(--color-primary);
 }
-
-.video-carousel__track {
-  display: flex;
-  gap: var(--space-5);
-  overflow-x: auto;
-  padding: var(--space-2) var(--space-2) var(--space-5);
-  scroll-snap-type: x mandatory;
-  scrollbar-color: var(--color-primary) var(--color-surface);
+.video-carousel [data-featured='true'] img {
+  opacity: 1;
 }
-
-.video-carousel__item {
-  display: flex;
-  flex: 0 0 min(80%, 16rem);
-  min-width: 0;
-  scroll-snap-align: start;
+.video-carousel [data-featured='true'] .bi-play-fill {
+  color: var(--color-text);
+  background: var(--color-accent);
 }
-
-.video-carousel__item .video-gallery-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.video-carousel .video-reels__progress {
+  margin-bottom: 0;
 }
-
-.video-carousel__item .video-gallery-card__visual {
-  width: 100%;
-}
-
-.video-carousel__item .video-gallery-card__title {
-  flex: 1;
-}
-
-.video-carousel__navigation button:focus-visible,
-.video-carousel__track:focus-visible {
-  outline: 3px solid var(--color-primary-dark);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .video-carousel__track {
-    scroll-snap-type: none;
+@container (max-width:38rem) {
+  .video-carousel .video-reels__track {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: min(100%, 22rem, 44svh);
+    margin: auto;
+  }
+  .video-carousel [data-featured='false'] {
+    display: none;
+  }
+  .video-carousel .video-reels__frame {
+    transform: none !important;
   }
 }

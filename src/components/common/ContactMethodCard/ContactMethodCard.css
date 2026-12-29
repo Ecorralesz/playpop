@@ -10,16 +10,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--transition-base),
-    box-shadow var(--transition-base);
-}
-
-@media (hover: hover) {
-  .contact-method-card:hover {
-    transform: translateY(calc(var(--space-1) * -1));
-    box-shadow: var(--shadow-md);
-  }
 }
 
 .contact-method-card__icon {

@@ -1,3 +1,4 @@
+import { packageSnacks, courtesyNotice } from '../components/packages/packageSummary';
 import { Col, Container, Row } from 'react-bootstrap';
 import { Link, useParams } from 'react-router-dom';
 import { getQuotationUrl } from '../config/contact';
@@ -24,28 +25,31 @@ function PackageDetailPage() {
   }
 
   const inflatables = getProductsByIds(packageData.inflatableIds);
-  const snacks = (packageData.snacks ?? []).map((snack) => ({
-    ...snack,
-    product: getProductsByIds([snack.productId])[0],
-  }));
+  const snacks = packageSnacks(packageData);
   const quoteUrl = getQuotationUrl({
     name: packageData.name,
     hours: packageData.rentalHours,
     price: packageData.price,
     isPackage: true,
+    includedSnacks: snacks,
   });
 
   return (
     <section className="package-detail">
       <Container>
+        <Link className="detail-return" to="/paquetes">
+          <i className="bi bi-arrow-left" aria-hidden="true" /> Volver a paquetes
+        </Link>
         <p className="package-detail__eyebrow">{valueOrConfirm(packageData.badge)}</p>
         <h1>{valueOrConfirm(packageData.name)}</h1>
         <p className="package-detail__intro">{valueOrConfirm(packageData.shortDescription)}</p>
 
         <dl className="package-detail__facts">
           <div>
-            <dt>Precio</dt>
-            <dd>{packageData.priceLabel ?? formatColones(packageData.price, 'Consultar')}</dd>
+            <dt>Precio de referencia</dt>
+            <dd className="fw-bold fs-4">
+              {packageData.priceLabel ?? formatColones(packageData.price, 'Consultar')}
+            </dd>
           </div>
           <div>
             <dt>Duración</dt>
@@ -59,6 +63,15 @@ function PackageDetailPage() {
           </div>
         </dl>
 
+        <a
+          className="package-detail__whatsapp"
+          href={quoteUrl}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Cotizar ${packageData.name} por WhatsApp`}
+        >
+          <i className="bi bi-whatsapp" aria-hidden="true" /> Cotizar por WhatsApp
+        </a>
         <Row className="g-4">
           <Col lg={7}>
             <h2>Inflables incluidos</h2>
@@ -72,6 +85,7 @@ function PackageDetailPage() {
                           ? 'package-detail__image--contain'
                           : undefined
                       }
+                      loading={inflatables[0] === product ? 'eager' : 'lazy'}
                       src={product.image}
                       alt={product.imageAlt}
                     />
@@ -90,9 +104,9 @@ function PackageDetailPage() {
               {packageData.features?.map((feature) => (
                 <li key={feature}>{feature}</li>
               ))}
-              {snacks.map(({ product, quantity }) => (
-                <li key={product?.id ?? quantity}>
-                  {product ? `${quantity} ${product.name}` : 'Snack por confirmar'}
+              {snacks.map((label) => (
+                <li key={label}>
+                  <strong>{label}</strong>
                 </li>
               ))}
             </ul>
@@ -107,22 +121,26 @@ function PackageDetailPage() {
                 <p>PlayPop debe aprobar un juego adecuado según la edad de los participantes.</p>
               ) : (
                 <>
-                  <h3>
-                    {packageData.standardGameCount != null
-                      ? `Estándar (${packageData.standardGameCount})`
-                      : `Cortesía (${packageData.courtesyGameCount ?? 'Por confirmar'})`}
-                  </h3>
-                  <p>
-                    {getGamesByTier('standard')
-                      .map(({ name }) => name)
-                      .join(', ')}
-                  </p>
-                  <h3>Premium ({packageData.premiumGameCount ?? 'Por confirmar'})</h3>
-                  <p>
-                    {getGamesByTier('premium')
-                      .map(({ name }) => name)
-                      .join(', ')}
-                  </p>
+                  {packageData.courtesyGameCount > 0 && (
+                    <>
+                      <h3>Cortesía ({packageData.courtesyGameCount})</h3>
+                      <p>{courtesyNotice}</p>
+                    </>
+                  )}
+                  {packageData.premiumGameCount > 0 && (
+                    <>
+                      <h3>Premium ({packageData.premiumGameCount})</h3>
+                      <p>
+                        {getGamesByTier('premium')
+                          .map(({ name }) => name)
+                          .join(', ')}
+                        . Selección sujeta a disponibilidad.
+                      </p>
+                    </>
+                  )}
+                  {packageData.premiumGameCount == null && (
+                    <p>Consulta las opciones y cantidades con PlayPop.</p>
+                  )}
                 </>
               )}
               <p>{businessRules.reservation.notice}</p>
@@ -136,15 +154,6 @@ function PackageDetailPage() {
               <p>
                 <strong>Saldo:</strong> {businessRules.reservation.balance}
               </p>
-              <a
-                className="package-detail__whatsapp"
-                href={quoteUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Cotizar ${packageData.name} por WhatsApp`}
-              >
-                <i className="bi bi-whatsapp" aria-hidden="true" /> Cotizar por WhatsApp
-              </a>
             </aside>
           </Col>
         </Row>

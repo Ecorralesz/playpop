@@ -1,14 +1,26 @@
 .featured-inflatables {
-  padding-block: var(--space-7);
-  background-color: var(--color-surface);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 5vw;
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+}
+.featured-inflatables .product-card {
+  height: auto;
+  color: var(--color-text);
+  box-shadow: 0.75rem 0.75rem var(--color-secondary);
 }
 
-.featured-inflatables__container {
-  max-width: var(--layout-max-width);
+.featured-inflatables .actions button {
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  border-radius: 50%;
+  width: 3.25rem;
+  height: 3.25rem;
 }
-
-@media (min-width: 992px) {
-  .featured-inflatables {
-    padding-block: var(--space-8);
-  }
+.featured-inflatables > div > p {
+  font-size: 1.25rem;
+  font-weight: 700;
 }

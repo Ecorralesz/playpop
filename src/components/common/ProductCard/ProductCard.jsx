@@ -1,3 +1,4 @@
+import CatalogQuote from '../CatalogQuote';
 import { Link } from 'react-router-dom';
 import { formatColones, gameTierLabels } from '../../../data/pricing';
 import { getProductRoute } from '../../../data/products';
@@ -5,22 +6,30 @@ import { getProductRoute } from '../../../data/products';
 import InflatableFlipCard from './InflatableFlipCard';
 import './ProductCard.css';
 
-function ProductCard({ product, showDescription = true }) {
+function ProductCard({ product, showDescription = true, quote = false, action = 'Ver detalles' }) {
   const { image, imageAlt, price, rentalHours } = product;
   const name = product.catalogName ?? product.name;
   const isInflatable = product.category === 'inflatable';
   const className = `product-card${product.imageFit === 'contain' ? ' product-card--contain' : ''}`;
-  const detailsLink = (
+  const link = (
     <Link
       className="product-card__link"
       to={getProductRoute(product)}
-      aria-label={`Ver detalles de ${name}`}
+      aria-label={`${action} de ${name}`}
     >
-      Ver detalles
+      {action}
       <i className="bi bi-arrow-right" aria-hidden="true" />
     </Link>
   );
 
+  const detailsLink = quote ? (
+    <div className="catalog-actions">
+      {link}
+      <CatalogQuote item={product} />
+    </div>
+  ) : (
+    link
+  );
   const front = (
     <>
       <div className="product-card__media">

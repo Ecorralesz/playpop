@@ -1,3 +1,4 @@
+import '../../../styles/catalogs.css';
 import { Container } from 'react-bootstrap';
 import CardGrid from '../../common/CardGrid/CardGrid';
 import ProductCard from '../../common/ProductCard/ProductCard';
@@ -18,7 +19,7 @@ function ServicesGrid() {
         />
         <CardGrid columns={2}>
           {snacks.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} action="Elegir cantidad" />
           ))}
         </CardGrid>
       </Container>

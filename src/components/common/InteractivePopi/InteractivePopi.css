@@ -1,0 +1,47 @@
+/* Hallmark | PlayPop Universe | custom */
+/* The sprite moves inside a stationary hit area. */
+.popi-host {
+  display: block;
+  width: 100%;
+  min-width: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.popi-host:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.popi-host > span {
+  display: block;
+  height: 100%;
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .popi-host__reaction {
+    animation: popi-bounce 420ms ease-out;
+  }
+}
+@keyframes popi-bounce {
+  22% {
+    transform: scale(1.06, 0.91);
+  }
+  54% {
+    transform: scale(0.96, 1.06);
+  }
+  80% {
+    transform: scale(1.02, 0.98);
+  }
+}
+.popi-host:disabled {
+  cursor: progress;
+}
+.popi-host:active:enabled {
+  filter: brightness(1.08);
+}

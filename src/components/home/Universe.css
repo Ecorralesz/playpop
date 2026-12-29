@@ -1,0 +1,304 @@
+/* Hallmark | PlayPop Universe | custom */
+/* Vary photographic scale between broad scenes and quiet price rows. */
+:root {
+  --shade: rgb(26 9 70 / 98%);
+  --veil: rgb(26 9 70 / 66%);
+  --candy: color-mix(in srgb, var(--color-secondary) 42%, var(--color-white));
+  --spring: cubic-bezier(0.18, 0.78, 0.22, 1);
+}
+.universe {
+  --gutter: max(6vw, (100% - 84rem)/2);
+  color: var(--color-text);
+}
+.scene {
+  padding: clamp(4rem, 7vw, 8rem) var(--gutter);
+}
+.universe :is(h1, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.scene h2 {
+  color: inherit;
+  font-size: clamp(2.5rem, 6.4vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.066em;
+  font-weight: 950;
+  margin: 0 0 clamp(2rem, 4vw, 4rem);
+  text-wrap: balance;
+}
+.universe :is(a, button):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--color-primary);
+}
+.actions {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.universe .ticket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 1rem 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--color-text);
+  background: var(--color-accent);
+  border-radius: 3rem;
+}
+.actions > a:not(.ticket),
+.scene > a:not(.ticket),
+.featured-inflatables > div > a:not(.ticket) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  font-weight: 700;
+}
+.discovery {
+  background: var(--color-primary-light);
+}
+.discovery h2,
+.featured-packages h2,
+.booking h2 {
+  color: var(--color-primary-dark);
+}
+.choices {
+  position: relative;
+}
+.choices a {
+  width: 47%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid currentColor;
+  padding: 0.25em 0;
+  line-height: 1.2;
+  font-size: clamp(2rem, 5.5vw, 5.75rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.choices i {
+  font-size: 0.55em;
+}
+.choices a[data-active='true'] {
+  color: var(--color-primary-dark);
+}
+.choices img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 46%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-white);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96) rotate(2deg);
+  border-radius: 1rem;
+}
+.choices a[data-active='true'] img {
+  opacity: 1;
+  transform: rotate(-2deg);
+}
+.games {
+  background: var(--color-accent);
+}
+.lineup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 3vw;
+  align-items: center;
+  margin: 4rem 0;
+}
+.lineup a {
+  display: block;
+  font-weight: 850;
+  color: inherit;
+  font-size: clamp(1rem, 2vw, 2rem);
+  letter-spacing: -0.04em;
+}
+.lineup img,
+.sweets img {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: contain;
+  background: var(--color-white);
+  margin-bottom: 1rem;
+}
+.lineup > div:nth-child(2) {
+  align-self: end;
+  transform: rotate(-4deg);
+}
+.lineup > div:last-child {
+  align-self: start;
+  transform: rotate(5deg);
+}
+.games .ticket {
+  color: var(--color-white);
+  background: var(--color-primary-dark);
+}
+.sweets {
+  background: var(--color-secondary);
+  padding-bottom: 0;
+  padding-inline: 0;
+}
+.sweets h2 {
+  padding-inline: var(--gutter);
+}
+.sweets > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sweets a {
+  text-align: center;
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-accent);
+  padding: 4rem 5%;
+}
+.sweets a + a {
+  background: var(--candy);
+}
+.sweets img {
+  max-width: 24rem;
+  margin: 0 auto 2rem;
+  border-radius: 1rem;
+}
+.sweets h3 {
+  font-size: clamp(2rem, 3vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.sweets strong {
+  display: block;
+  text-decoration: underline;
+  margin-top: 1rem;
+}
+@keyframes unfold {
+  from {
+    opacity: 0.5;
+    transform: translateX(7%) scale(0.93) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choices img {
+    transition:
+      opacity 0.45s,
+      transform 0.65s var(--spring);
+  }
+  .choices i,
+  .ticket,
+  .actions button,
+  .sweets img {
+    transition: transform 0.3s var(--spring);
+  }
+  .choices a[data-active='true'] i {
+    transform: rotate(45deg);
+  }
+  .ticket:hover,
+  .actions button:hover,
+  .sweets a:hover img {
+    transform: translateY(-4px) scale(1.025);
+  }
+  .ticket:active,
+  .actions button:active {
+    transform: scale(0.96);
+  }
+  .featured-inflatables .product-card__image {
+    animation: unfold 0.55s var(--spring);
+  }
+  @supports (animation-timeline: view()) {
+    .lineup img {
+      animation: unfold linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+    .lineup > div:nth-child(2) img {
+      animation-range: entry 15% entry 80%;
+    }
+    .lineup > div:last-child img {
+      animation-range: entry 30% entry 95%;
+    }
+  }
+}
+@media (max-width: 767px) {
+  .universe {
+    --gutter: 5vw;
+  }
+  .scene h2 {
+    font-size: clamp(2.25rem, 10vw, 4rem);
+  }
+  .choices a {
+    width: 100%;
+    gap: 1rem;
+    font-size: clamp(1.6rem, 7vw, 3rem);
+    padding-block: 1rem;
+  }
+  .choices img {
+    position: static;
+    opacity: 1;
+    width: 30%;
+    height: auto;
+    aspect-ratio: 1;
+    transform: none;
+  }
+  .choices a[data-active='true'] img {
+    transform: none;
+  }
+  .choices i {
+    margin-left: auto;
+  }
+  .featured-inflatables,
+  .sweets > div,
+  .booking dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .featured-inflatables {
+    gap: 2.5rem;
+  }
+  .lineup,
+  .video-reels__track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 4vw;
+  }
+  .lineup > div:first-child,
+  .video-reels__card:first-child {
+    grid-column: 1/-1;
+  }
+  .universe .depth {
+    transform: none !important;
+  }
+  .featured-packages .package-card__body {
+    display: flex;
+    align-items: start;
+  }
+  .booking dd {
+    padding-top: 0;
+    border: 0;
+  }
+  .booking dt {
+    padding-bottom: 0.5rem;
+  }
+  .video-reels__card {
+    overflow-wrap: anywhere;
+  }
+  .video-reels .playpop-video-player__sound {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth {
+    transform: none !important;
+  }
+  .universe *,
+  .playpop-navbar * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,3 +1,4 @@
+import '../../../styles/catalogs.css';
 import { Container } from 'react-bootstrap';
 import CardGrid from '../../common/CardGrid/CardGrid';
 
@@ -13,8 +14,8 @@ function InflatablesGrid() {
       <Container className="inflatables-grid__container">
         <SectionHeader
           eyebrow="Opciones para tu evento"
-          title="Nuestro catálogo de inflables"
-          description="Cuatro opciones con precios por duración de 2 a 5 horas. La duración estándar es de 3 horas; instalación y retiro incluidos."
+          title="Elige tu inflable"
+          description="Cuatro opciones con precios por duración de 2 a 5 horas. La duración estándar es de 3 horas. Incluye instalación y retiro."
           headingId="inflatables-grid-heading"
         />
 
@@ -28,7 +29,7 @@ function InflatablesGrid() {
 
         <CardGrid columns={2}>
           {inflatables.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} quote />
           ))}
         </CardGrid>
       </Container>

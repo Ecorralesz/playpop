@@ -1,39 +1,58 @@
-import { Container } from 'react-bootstrap';
-import CardGrid from '../../common/CardGrid/CardGrid';
-
+import Depth from '../Depth';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import ProductCard from '../../common/ProductCard/ProductCard';
-import SectionHeader from '../../common/SectionHeader/SectionHeader';
 import { getProductsByCategory } from '../../../data/products';
+import { formatColones } from '../../../data/pricing';
+import { getQuotationUrl } from '../../../config/contact';
 import './FeaturedInflatables.css';
 
-function FeaturedInflatables() {
-  const inflatables = getProductsByCategory('inflatable');
-  const featuredInflatables = [
-    'inflable-con-tobogan',
-    'castillo-inflable',
-    'inflable-deportivo-3-en-1',
-    'baby-gym',
-  ]
-    .map((slug) => inflatables.find((product) => product.slug === slug))
-    .filter(Boolean);
+const products = getProductsByCategory('inflatable').filter((item) => item.featured);
+export default function FeaturedInflatables() {
+  const [index, setIndex] = useState(0);
+  const product = products[index];
+  const move = (step) => setIndex((i) => (i + step + products.length) % products.length);
   return (
-    <section className="featured-inflatables" aria-labelledby="featured-inflatables-heading">
-      <Container className="featured-inflatables__container">
-        <SectionHeader
-          eyebrow="Diversión para todos"
-          title="Nuestros inflables más populares"
-          description="Descubre algunas opciones ideales para cumpleaños, fiestas y eventos especiales."
-          headingId="featured-inflatables-heading"
-        />
-
-        <CardGrid columns={2}>
-          {featuredInflatables.map((product) => (
-            <ProductCard key={product.id} product={product} showDescription={false} />
-          ))}
-        </CardGrid>
-      </Container>
+    <section id="inflables-destacados" className="scene featured-inflatables">
+      <div>
+        <h2>Diversión a lo grande.</h2>
+        <div className="actions">
+          <button aria-label="Inflable anterior" onClick={() => move(-1)}>
+            <i className="bi bi-arrow-left" />
+          </button>
+          <span aria-live="polite">
+            {index + 1} / {products.length}
+          </span>
+          <button aria-label="Inflable siguiente" onClick={() => move(1)}>
+            <i className="bi bi-arrow-right" />
+          </button>
+        </div>
+        <p className="mt-4" aria-live="polite">
+          {product.name}
+          <br />
+          <span className="fs-6">
+            Precio de referencia {formatColones(product.price)} / {product.rentalHours} horas
+          </span>
+        </p>
+        <a
+          className="ticket"
+          target="_blank"
+          rel="noreferrer"
+          href={getQuotationUrl({
+            name: product.name,
+            hours: product.rentalHours,
+            price: product.price,
+          })}
+        >
+          Cotizar por WhatsApp
+        </a>
+        <Link className="d-block mt-4" to="/inflables">
+          Ver todos los inflables
+        </Link>
+      </div>
+      <Depth distance={16}>
+        <ProductCard key={product.id} product={product} showDescription={false} />
+      </Depth>
     </section>
   );
 }
-
-export default FeaturedInflatables;

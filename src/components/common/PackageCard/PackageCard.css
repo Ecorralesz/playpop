@@ -121,3 +121,8 @@
     padding: calc(var(--space-4) + var(--space-1));
   }
 }
+
+.package-card__price strong {
+  font-size: 1.6rem;
+  color: var(--color-primary-dark);
+}

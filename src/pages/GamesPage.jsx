@@ -1,3 +1,5 @@
+import PageIntro from '../components/common/PageIntro';
+import '../styles/catalogs.css';
 import { useState } from 'react';
 import { Container } from 'react-bootstrap';
 import CardGrid from '../components/common/CardGrid/CardGrid';
@@ -19,14 +21,12 @@ function GamesPage() {
   );
   return (
     <>
-      <section className="py-5" aria-labelledby="games-heading">
+      <PageIntro id="games-heading" title="Juegos PlayPop" tone="gold">
+        ¿Quién acepta el reto? Elige tus retos favoritos para un alquiler estándar de 3 horas. La
+        selección está sujeta a disponibilidad.
+      </PageIntro>
+      <section className="games-catalog" aria-label="Catálogo de juegos">
         <Container>
-          <p className="text-primary fw-semibold">Diversión por turnos</p>
-          <h1 id="games-heading">Juegos PlayPop</h1>
-          <p>
-            Conoce nuestros juegos estándar y premium. Alquiler estándar de 3 horas; selección
-            sujeta a disponibilidad.
-          </p>
           <CategoryFilters
             options={filters}
             value={tier}
@@ -36,9 +36,9 @@ function GamesPage() {
           <p className="visually-hidden" role="status">
             {games.length} juegos en esta categoría.
           </p>
-          <CardGrid columns={4}>
+          <CardGrid columns={2}>
             {games.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} quote />
             ))}
           </CardGrid>
         </Container>

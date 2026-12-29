@@ -10,3 +10,76 @@
 .contact-methods__container {
   max-width: var(--layout-max-width);
 }
+.inner-page .contact-method-card {
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--color-primary-light);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.5rem 0;
+}
+.inner-page .contact-method-card__title {
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  letter-spacing: -0.04em;
+  font-weight: 850;
+}
+.inner-page .contact-method-card__action {
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+  padding: 0.75rem 1.3rem;
+}
+.inner-page .contact-method-card__action:hover {
+  background: var(--color-primary);
+}
+.inner-page .quote-preparation {
+  background: var(--color-primary-light);
+}
+.inner-page :is(.quote-preparation__list, .coverage-area__list) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+}
+.inner-page :is(.quote-preparation__list, .coverage-area__list) li {
+  background: none;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-primary);
+  padding: 1rem 0;
+  box-shadow: none;
+  font-size: 1.15rem;
+}
+.inner-page .coverage-area__notice {
+  margin: 1.75rem 0 0;
+}
+.inner-page .reservation-notice {
+  background: var(--color-primary-dark);
+  color: var(--color-white);
+}
+.inner-page .reservation-notice__content {
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.inner-page .reservation-notice__content p {
+  color: inherit;
+}
+.inner-page .reservation-notice__content > i {
+  color: var(--color-accent);
+}
+.inner-page .reservation-notice h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  letter-spacing: -0.05em;
+  font-weight: 900;
+}
+@media (min-width: 768px) {
+  .inner-page :is(.quote-preparation__container, .coverage-area__container) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 5vw;
+  }
+  .inner-page .coverage-area__notice {
+    grid-column: 2;
+  }
+}

@@ -12,12 +12,82 @@ import poster5 from '../assets/images/video-posters/playpop-video-5.jpg';
 import poster6 from '../assets/images/video-posters/playpop-video-6.jpg';
 
 export const videos = [
-  { id: 'video-1', title: 'Un espacio lleno de color', src: video1, poster: poster1 },
-  { id: 'video-2', title: 'Diversión en el tobogán', src: video2, poster: poster2 },
-  { id: 'video-3', title: 'Diversión en la piscina de bolas', src: video3, poster: poster3 },
-  { id: 'video-4', title: 'Momentos de juego', src: video4, poster: poster4 },
-  { id: 'video-5', title: 'Juegos inflables en acción', src: video5, poster: poster5 },
-  { id: 'video-6', title: 'Inflables al aire libre', src: video6, poster: poster6 },
+  {
+    id: 'video-1',
+    story: { lead: '¡Que viva el', accent: 'color!', caption: 'Cada rincón invita a jugar.' },
+    title: 'Un espacio lleno de color',
+    src: video1,
+    poster: poster1,
+    posterWidth: 576,
+    posterHeight: 768,
+    audioEnabled: false,
+  },
+  {
+    id: 'video-2',
+    story: {
+      lead: '¡Otra vez al',
+      accent: 'tobogán!',
+      caption: 'Sube, deslízate y vuelve por más.',
+    },
+    title: 'Diversión en el tobogán',
+    src: video2,
+    poster: poster2,
+    posterWidth: 576,
+    posterHeight: 1024,
+    audioEnabled: false,
+  },
+  {
+    id: 'video-3',
+    story: {
+      lead: '¡Un mar de',
+      accent: 'diversión!',
+      caption: 'Mil colores en la piscina de bolas.',
+    },
+    title: 'Diversión en la piscina de bolas',
+    src: video3,
+    poster: poster3,
+    posterWidth: 576,
+    posterHeight: 1024,
+    audioEnabled: false,
+  },
+  {
+    id: 'video-4',
+    story: { lead: '¡Es tu', accent: 'turno!', caption: 'Pequeñas aventuras, grandes sonrisas.' },
+    title: 'Momentos de juego',
+    src: video4,
+    poster: poster4,
+    posterWidth: 464,
+    posterHeight: 832,
+    audioEnabled: false,
+  },
+  {
+    id: 'video-5',
+    story: {
+      lead: '¡A saltar sin',
+      accent: 'parar!',
+      caption: 'Los inflables se llenan de energía.',
+    },
+    title: 'Juegos inflables en acción',
+    src: video5,
+    poster: poster5,
+    posterWidth: 576,
+    posterHeight: 1024,
+    audioEnabled: false,
+  },
+  {
+    id: 'video-6',
+    story: {
+      lead: '¡Fiesta al aire',
+      accent: 'libre!',
+      caption: 'Un día para jugar bajo el cielo abierto.',
+    },
+    title: 'Inflables al aire libre',
+    src: video6,
+    poster: poster6,
+    posterWidth: 576,
+    posterHeight: 1024,
+    audioEnabled: false,
+  },
 ];
 
 export const featuredVideos = [videos[5], videos[2], videos[4]];

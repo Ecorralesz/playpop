@@ -6,17 +6,24 @@ import GalleryPreview from '../components/home/GalleryPreview/GalleryPreview';
 import FinalCTA from '../components/home/FinalCTA/FinalCTA';
 import VideoReels from '../components/home/VideoReels/VideoReels';
 
+import Discovery from '../components/home/Discovery';
+import { Games, Snacks } from '../components/home/Showcases';
+import '../components/home/Universe.css';
 function HomePage() {
   return (
-    <>
+    <div className="universe">
       <Hero />
+      <Discovery />
       <FeaturedInflatables />
+      <Games />
       <FeaturedPackages />
-      <WhyChoosePlayPop />
+      <Snacks />
+
       <GalleryPreview />
       <VideoReels />
+      <WhyChoosePlayPop />
       <FinalCTA />
-    </>
+    </div>
   );
 }
 

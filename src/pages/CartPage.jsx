@@ -1,9 +1,8 @@
-function CartPage() {
+import PageIntro from '../components/common/PageIntro';
+export default function CartPage() {
   return (
-    <div className="container py-5">
-      <h1>Cart</h1>
-    </div>
+    <PageIntro id="cart-heading" title="Tu carrito">
+      Cuéntanos qué productos te interesan, dónde será la fiesta y para qué fecha quieres reservar.
+    </PageIntro>
   );
 }
-
-export default CartPage;

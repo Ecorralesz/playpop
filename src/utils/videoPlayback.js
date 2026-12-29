@@ -10,7 +10,7 @@ export function createVideoPlaybackSession(video, onStatusChange = () => {}) {
   let stopped = false;
   let request = 0;
 
-  const play = async ({ withSound = true } = {}) => {
+  const play = async ({ withSound = false } = {}) => {
     if (stopped) return false;
     const currentRequest = ++request;
     const isCurrent = () => !stopped && currentRequest === request;
@@ -39,8 +39,7 @@ export function createVideoPlaybackSession(video, onStatusChange = () => {}) {
     }
 
     if (!isCurrent()) return false;
-    onStatusChange('playing');
-    return true;
+    return !video.paused;
   };
 
   return {
@@ -50,7 +49,7 @@ export function createVideoPlaybackSession(video, onStatusChange = () => {}) {
       request++;
       video.pause();
       try {
-        video.currentTime = 0;
+        if (video.currentTime > 0) video.currentTime = 0;
       } catch {
         // Some browsers reject seeking before media metadata is available.
       }

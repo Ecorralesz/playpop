@@ -18,7 +18,10 @@ after(async () => {
 // Existing layout/media regressions exercise the site after campaign dismissal.
 // The dedicated promotion suite covers the first-visit experience separately.
 async function regressionPage(options) {
-  const page = await browser.newPage(options);
+  const page = await browser.newPage({ ...options, serviceWorkers: 'block' });
+  await page.route('**/*', (route) =>
+    route.request().url().startsWith(baseURL) ? route.continue() : route.abort(),
+  );
   await page.addInitScript(() => {
     localStorage.setItem('playpop-promotion-nov-dec-2026-dismissed', 'true');
   });
@@ -33,13 +36,22 @@ const approved = [
 ];
 const money = (amount) => `₡${new Intl.NumberFormat('es-CR').format(amount)}`;
 
-for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
-  test(`homepage fits ${width}px while reels scroll internally, even without global clipping`, async () => {
-    const page = await regressionPage({ viewport: { width, height: 900 } });
+for (const [width, height] of [
+  [320, 568],
+  [375, 900],
+  [390, 844],
+  [430, 932],
+  [768, 1024],
+  [1024, 768],
+  [1440, 900],
+  [1920, 1080],
+]) {
+  test(`homepage fits ${width}px while cycling reels, even without global clipping`, async () => {
+    const page = await regressionPage({ viewport: { width, height } });
     try {
       await page.goto(baseURL);
       // A root-cause fix must work without the pre-existing main overflow clip.
-      await page.addStyleTag({ content: 'main { overflow: visible !important; }' });
+      await page.addStyleTag({ content: 'html, body, main { overflow: visible !important; }' });
       await expect(page.locator('.video-reels__card')).toHaveCount(3);
       const dimensions = () =>
         page.evaluate(() => ({
@@ -47,16 +59,42 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
           client: document.documentElement.clientWidth,
         }));
       assert.deepEqual(await dimensions(), { scroll: width, client: width });
-      const track = page.locator('.video-reels__track');
-      assert.ok(await track.evaluate((el) => el.scrollWidth > el.clientWidth));
-      await page.getByRole('button', { name: 'Videos siguientes', exact: true }).click();
-      await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      await expect(page.locator('header nav')).toHaveCount(1);
+      const popi = page.getByRole('button', { name: 'Saluda a Popi' });
+      await expect(popi).toBeInViewport({ ratio: 1 });
+      await page
+        .locator('.hero__host')
+        .evaluate((host) =>
+          Promise.all(host.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+        );
+      const size = await popi.boundingBox();
+      const [min, max] =
+        width < 768
+          ? [100, 140]
+          : width < 992
+            ? [140, 170]
+            : width < 1200
+              ? [160, 190]
+              : [180, 220];
+      assert.ok(size.width >= min && size.width <= max && size.width === size.height);
+      await expect(page.locator('.hero__catalog')).toHaveCount(0);
+      await expect(page.locator('.hero h1')).toBeInViewport();
+      await expect(page.locator('.hero .ticket')).toBeInViewport({ ratio: 1 });
+      const video = page.locator('.video-reels video').first();
+      const initial = await video.getAttribute('poster');
+      await page.getByRole('button', { name: 'Videos siguientes' }).click();
+      await expect(video).not.toHaveAttribute('poster', initial);
+      await page.getByRole('button', { name: 'Videos anteriores' }).click();
+      await expect(video).toHaveAttribute('poster', initial);
       assert.deepEqual(await dimensions(), { scroll: width, client: width });
-      await track.evaluate((el) => {
-        el.scrollLeft = el.scrollWidth;
-      });
-      assert.deepEqual(await dimensions(), { scroll: width, client: width });
-      for (const [slug, , prices] of approved) {
+      const seen = new Set();
+      for (let i = 0; i < 4; i++) {
+        const href = await page
+          .locator('.featured-inflatables .product-card__link')
+          .first()
+          .getAttribute('href');
+        const [slug, , prices] = approved.find(([id]) => href === '/inflables/' + id);
+        seen.add(slug);
         const card = page
           .locator('.product-card')
           .filter({ has: page.locator(`a[href="/inflables/${slug}"]`) });
@@ -71,7 +109,9 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
             .evaluate((el) => getComputedStyle(el).aspectRatio),
           '4 / 3',
         );
+        await page.getByRole('button', { name: 'Inflable siguiente' }).click();
       }
+      assert.equal(seen.size, 4);
       assert.deepEqual(await dimensions(), { scroll: width, client: width });
     } finally {
       await page.close();
@@ -299,14 +339,7 @@ for (const width of layoutWidths) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 
       for (const [route, groups] of [
-        [
-          '',
-          [
-            ['.featured-inflatables .product-card', '.product-card__link'],
-            ['.featured-packages .package-card', '.package-card__link'],
-            ['.gallery-preview .gallery-card'],
-          ],
-        ],
+        ['', [['.featured-packages .package-card', '.package-card__link']]],
         ['inflables', [['.inflatables-grid .product-card', '.product-card__link']]],
         ['juegos', [['.product-card', '.product-card__link']]],
         [
@@ -317,12 +350,22 @@ for (const width of layoutWidths) {
           ],
         ],
         ['servicios', [['.product-card', '.product-card__link']]],
-        ['galeria?filter=photos', [['.gallery-card', '.gallery-card__body .btn']]],
-        ['galeria?filter=videos', [['.video-gallery-card', '.video-gallery-card__action']]],
+        ['galeria?filter=photos', []],
+        ['galeria?filter=videos', []],
       ]) {
         await page.goto(`${baseURL}${route}`);
         await page.evaluate(() => document.fonts.ready);
         await page.addStyleTag({ content: 'main { overflow: visible !important; }' });
+        if (route.startsWith('galeria')) {
+          const photos = route.endsWith('photos');
+          const cards = page.locator(photos ? '.gallery-card button' : '.video-gallery-card');
+          await expect(cards).toHaveCount(photos ? 4 : 6);
+          for (const control of await cards.all()) {
+            const { width, height } = await control.boundingBox();
+            assert.ok(width >= 44 && height >= 44);
+            await expect(control).toHaveAccessibleName(photos ? /^Ver momentos: / : /^Ver video: /);
+          }
+        }
         for (const [selector, action] of groups) {
           const measured = await measureCards(page, selector, action ? [action] : []);
           assert.ok(measured.length >= 2, `${route} ${selector} has repeated cards`);
@@ -330,12 +373,19 @@ for (const width of layoutWidths) {
         }
         for (const [selector, ratio, fit] of [
           ['.product-card__image', 4 / 3, 'contain'],
-          ['.gallery-card__image', 4 / 3, 'cover'],
-          ['.video-gallery-card__visual', 9 / 16, null],
+          ['.gallery-grid .gallery-card__image', null, 'cover'],
+          ['.video-gallery-card__visual img', null, 'contain'],
         ]) {
           for (const media of await page.locator(selector).all()) {
             const box = await media.boundingBox();
-            assert.ok(Math.abs(box.width / box.height - ratio) < 0.01, `${selector} ratio`);
+            const expected =
+              ratio ??
+              (await media.evaluate(async (img) => {
+                img.loading = 'eager';
+                await img.decode();
+                return img.naturalWidth / img.naturalHeight;
+              }));
+            assert.ok(Math.abs(box.width / box.height - expected) < 0.01, `${selector} ratio`);
             if (fit) await expect(media).toHaveCSS('object-fit', fit);
           }
         }
@@ -360,7 +410,7 @@ for (const width of layoutWidths) {
     try {
       await page.goto(baseURL);
       const cards = page.locator('.featured-inflatables .product-card');
-      await expect(cards).toHaveCount(4);
+      await expect(cards).toHaveCount(1);
       const metrics = await cards.evaluateAll((elements) =>
         elements.map((card) => {
           const body = card.querySelector('.product-card__body');
@@ -453,7 +503,7 @@ for (const width of layoutWidths) {
         await page.goto(`${baseURL}${route}`);
         await page.addStyleTag({ content: 'main { overflow: visible !important; }' });
         const selector = '.product-card--flip';
-        await expect(page.locator(selector)).toHaveCount(4);
+        await expect(page.locator(selector)).toHaveCount(route ? 4 : 1);
         const beforeFlip = await measureCards(page, selector, [
           '.product-card__media',
           '.product-card__name',
@@ -463,6 +513,10 @@ for (const width of layoutWidths) {
         assertRows(beforeFlip, 'inflatable fronts');
         for (const [slug, name, capacity] of flipProducts) {
           const [, , prices] = approved.find(([approvedSlug]) => approvedSlug === slug);
+          if (!route) {
+            for (let n = 0; n < 4 && !(await flipCard(page, name).count()); n++)
+              await page.getByRole('button', { name: 'Inflable siguiente' }).tap();
+          }
           const card = flipCard(page, name);
           const button = card.getByRole('button');
           const heading = card.getByRole('heading', { name, exact: true });
@@ -518,11 +572,11 @@ for (const width of layoutWidths) {
       }
       const babyGym = flipCard(page, 'Baby Gym');
       await babyGym.getByRole('button').tap();
-      await babyGym.getByRole('link').tap();
+      await babyGym.getByRole('link', { name: 'Ver detalles de Baby Gym', exact: true }).tap();
       await expect(page).toHaveURL(/\/inflables\/baby-gym$/);
       await expect(page.locator('main')).toContainText(flipProducts[0][2]);
       await page.goto(`${baseURL}inflables`);
-      await babyGym.getByRole('link').tap();
+      await babyGym.getByRole('link', { name: 'Ver detalles de Baby Gym', exact: true }).tap();
       await expect(page).toHaveURL(/\/inflables\/baby-gym$/);
     } finally {
       await page.close();
@@ -536,8 +590,13 @@ test('mouse hover flips and resets, keyboard can flip and reach the active detai
     await page.goto(`${baseURL}inflables`);
     const card = flipCard(page, 'Baby Gym');
     const button = card.getByRole('button');
-    const frontLink = card.locator('.product-card__face').first().getByRole('link');
-    const backLink = card.locator('.product-card__face--back').getByRole('link');
+    const frontLink = card
+      .locator('.product-card__face')
+      .first()
+      .getByRole('link', { name: 'Ver detalles de Baby Gym', exact: true });
+    const backLink = card
+      .locator('.product-card__face--back')
+      .getByRole('link', { name: 'Ver detalles de Baby Gym', exact: true });
     await expect(card.locator('.product-card__rotor')).toHaveCSS('transition-duration', '0.5s');
     await expect(button).toHaveCSS('clip-path', 'inset(50%)');
     await expect(button).toHaveCSS('pointer-events', 'none');
@@ -566,6 +625,353 @@ test('mouse hover flips and resets, keyboard can flip and reach the active detai
     await page.goto(`${baseURL}inflables`);
     await frontLink.click();
     await expect(page).toHaveURL(/\/inflables\/baby-gym$/);
+  } finally {
+    await page.close();
+  }
+});
+
+for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
+  test(`home, snack and package navigation at ${width}px`, async () => {
+    const page = await regressionPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(baseURL);
+      await expect(page.locator('.hero__image')).toBeVisible();
+      for (const slug of ['palomitas-de-maiz', 'algodon-de-azucar']) {
+        await page.locator(`.sweets a[href="/snacks/${slug}"]`).click();
+        const field = page.getByLabel('Cantidad de unidades');
+        await expect(field).toHaveValue('10');
+        await field.fill('9');
+        await expect(page.locator('a.product-detail__whatsapp')).toHaveCount(0);
+        await field.fill('15');
+        await expect(page.locator('.product-detail [role=status]')).toContainText(money(15000));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.goBack();
+      }
+      await page.locator('.choices a[href="/paquetes"]').click();
+      await page.locator('a[href="/paquetes/playpop-experience"]').click();
+      await expect(page).toHaveTitle(/PlayPop Experience/);
+      await expect(page.locator('main')).toContainText('10 algodones de azúcar');
+      await expect(page.locator('meta[name=description]')).toHaveCount(1);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  test(`hero scroll depth and navigation with ${reducedMotion}`, async () => {
+    const page = await regressionPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
+    try {
+      await page.goto(baseURL);
+      const image = page.locator('.hero__image');
+      await expect(image).toBeVisible();
+      const rows = await page
+        .locator('header .playpop-navbar__link')
+        .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
+      assert.equal(new Set(rows).size, 1);
+      await page.evaluate(() => window.scrollTo({ top: 390, behavior: 'instant' }));
+      await expect(page.locator('header nav')).toHaveAttribute('data-compact', 'true');
+      if (reducedMotion === 'reduce') {
+        await expect(image).toHaveCSS('transform', 'none');
+        await expect(page.locator('.hero h1 span').first()).toHaveCSS('animation-name', 'none');
+      } else await expect(image).not.toHaveCSS('transform', 'none');
+      await page.setViewportSize({ width: 390, height: 844 });
+      const toggle = page.locator('header .navbar-toggler');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await page.locator('header .playpop-navbar__link').first().focus();
+      await page.keyboard.press('Escape');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(toggle).toBeFocused();
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const width of [390, 1440]) {
+  test(`centered reels, poster selection and progress at ${width}px`, async () => {
+    const mobile = width < 768;
+    const page = await regressionPage({
+      viewport: { width, height: 900 },
+      hasTouch: mobile,
+      reducedMotion: 'reduce',
+    });
+    try {
+      await page.goto(baseURL);
+      const stage = page.locator('.video-reels__stage');
+      const player = stage.locator('video');
+      const posters = stage.locator('.video-reels__poster:visible');
+      await expect(posters).toHaveCount(mobile ? 0 : 2);
+      await expect(player).toHaveJSProperty('controls', true);
+      await expect(player).toHaveCSS('animation-name', 'none');
+      if (!mobile) {
+        const poster = posters.last();
+        const src = await poster.locator('img').getAttribute('src');
+        const before = await poster.boundingBox();
+        await poster.click();
+        await expect(player).toHaveAttribute('poster', src);
+        assert.ok((await player.boundingBox()).width > before.width);
+      } else {
+        await stage.getByRole('button', { name: 'Videos siguientes' }).tap();
+      }
+      const dots = page.locator('.video-reels__dot');
+      await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+      for (let i = 0; i < 6; i++) {
+        if (mobile) await dots.nth(i).tap();
+        else await dots.nth(i).click();
+        await expect(dots.nth(i)).toHaveAttribute('aria-current', 'true');
+        await expect(player).toHaveJSProperty('paused', true);
+        await stage.locator('.inline-play').click();
+        await expect
+          .poll(() => player.evaluate((el) => el.muted && !el.paused && el.currentTime > 0))
+          .toBe(true);
+        const box = await player.boundingBox();
+        assert.ok(Math.abs(box.width / box.height - 9 / 16) < 0.01);
+        assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 2);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [1440, 900],
+]) {
+  test(`PlayPop inner pages fit at ${width}px and gallery navigation stays synchronized`, async () => {
+    const page = await regressionPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    try {
+      for (const route of [
+        'inflables',
+        'juegos',
+        'servicios',
+        'paquetes',
+        'contacto',
+        'carrito',
+        'ruta-inexistente',
+        'inflables/castillo-inflable',
+        'juegos/dardos-gigantes',
+        'snacks/algodon-de-azucar',
+        'paquetes/playpop-experience',
+        'galeria',
+      ]) {
+        await page.goto(baseURL + route);
+        await expect(page.locator('main h1')).toHaveCount(1);
+        await page.addStyleTag({ content: 'html,body,main{overflow-x:visible!important}' });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, route);
+      }
+      const track = page.locator('.video-carousel .video-reels__track');
+      const last = page.locator('.video-reels__dot').last();
+      await last.click();
+      await expect(last).toHaveAttribute('aria-current', 'true');
+      const featured = track.locator('[data-featured=true] button');
+      await expect(featured).toHaveAttribute('aria-label', /Ver video: Inflables al aire libre/);
+      const frames = track.locator('.video-reels__frame:visible');
+      const showSides =
+        width >= 768 &&
+        (await track.evaluate((el) => el.closest('.video-carousel').clientWidth)) > 608;
+      await expect(frames).toHaveCount(showSides ? 3 : 1);
+      const box = await track.boundingBox();
+      const center = await featured.boundingBox();
+      assert.ok(Math.abs(center.x + center.width / 2 - box.x - box.width / 2) < 2);
+      if (showSides) {
+        const left = await frames.first().boundingBox();
+        const right = await frames.last().boundingBox();
+        assert.ok(left.x >= box.x - 1 && right.x + right.width <= box.x + box.width + 1);
+        assert.ok(Math.abs(left.height - right.height) < 2 && center.height > left.height);
+      }
+      await track.focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.locator('.video-reels__counter')).toHaveText('05 / 06');
+      await expect(page.locator('video')).toHaveCount(0);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [568, 320],
+  [768, 1024],
+  [1440, 900],
+]) {
+  test(`cinematic viewer and information grids fit ${width} × ${height}`, async () => {
+    const page = await regressionPage({ viewport: { width, height } });
+    try {
+      await page.goto(baseURL + 'galeria');
+      const opener = page.locator('.video-carousel [data-featured=true] button');
+      await opener.focus();
+      await opener.press('Enter');
+      const modal = page.locator('.cinema');
+      const media = modal.locator('video');
+      await expect(media).toHaveJSProperty('controls', true);
+      await expect.poll(() => media.evaluate((el) => !el.paused && el.currentTime > 0)).toBe(true);
+      await expect(modal.locator('a')).toHaveCount(0);
+      await expect(modal.locator('.video-reels__dot')).toHaveCount(6);
+      const next = modal.getByRole('button', { name: 'Video siguiente', exact: true });
+      await next.focus();
+      await next.press('ArrowRight');
+      await expect(modal.locator('.video-reels__counter')).toHaveText('02 / 06');
+      await expect(modal.locator('a')).toHaveCount(0);
+      await expect(modal.locator('.cinema-mute')).toHaveCount(0);
+      await expect(modal.locator('#video-viewer-title')).toHaveText('¡Otra vez al tobogán!');
+      await expect(modal.getByRole('button', { name: 'Cerrar video' })).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(next).toBeInViewport({ ratio: 1 });
+      await expect(media).toBeInViewport({ ratio: 0.99 });
+      const bounds = await media.boundingBox();
+      assert.ok(Math.abs(bounds.x + bounds.width / 2 - width / 2) < 2);
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+      await expect(opener).toBeFocused();
+      for (const route of ['servicios', 'paquetes']) {
+        await page.goto(baseURL + route);
+        const steps = page.locator('.process-steps > li');
+        await expect(steps).toHaveCount(3);
+        await steps.first().hover();
+        await expect(steps.first()).toHaveCSS('box-shadow', 'none');
+        const positions = await steps.evaluateAll((items) =>
+          items.map((item) => [
+            item.offsetLeft,
+            item.offsetHeight,
+            item.querySelector('p').offsetTop,
+          ]),
+        );
+        assert.equal(new Set(positions.map((row) => row[0])).size, width >= 768 ? 3 : 1);
+        if (width >= 768) {
+          assert.equal(new Set(positions.map((row) => row[1])).size, 1);
+          assert.equal(new Set(positions.map((row) => row[2])).size, 1);
+        }
+      }
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test('Popi responds to keyboard and touch without motion at 375px', async () => {
+  const page = await regressionPage({
+    viewport: { width: 375, height: 812 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(baseURL);
+    const host = page.getByRole('button', { name: 'Saluda a Popi' });
+    await expect(host).toBeEnabled();
+    await host.focus();
+    await expect(host).toHaveCSS('outline-style', 'solid');
+    const sprite = host.locator('span');
+    await host.press('Enter');
+    await expect(sprite).toHaveCSS('background-position', '0% 0%');
+    await expect(sprite).toHaveCSS('animation-name', 'none');
+    await host.press('Space');
+    await expect(sprite).toHaveCSS('background-position', '50% 0%');
+    await host.tap();
+    await expect(sprite).toHaveCSS('background-position', '100% 0%');
+    await expect(sprite).toHaveCSS('background-position', '50% 50%');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await page.close();
+  }
+});
+
+for (const width of [390, 1440]) {
+  test(`Popi and the inflatable window reverse with native scroll at ${width}px`, async () => {
+    const page = await regressionPage({ viewport: { width, height: 844 } });
+    try {
+      await page.goto(baseURL);
+      await expect(
+        page.getByRole('heading', { level: 1, name: '¡Que empiece la diversión!' }),
+      ).toHaveCount(1);
+      const mask = page.locator('.hero__window');
+      const salta = page
+        .getByRole('link', { name: 'Ver inflables', exact: true })
+        .and(page.locator('.hero a'));
+      await expect(mask).toHaveCSS('clip-path', /circle\([1-9]/);
+      const initial = await mask.evaluate((el) => getComputedStyle(el).clipPath);
+      for (const progress of [0.5, 1, 0]) {
+        await page.evaluate(
+          (n) => window.scrollTo({ top: innerHeight * n, behavior: 'instant' }),
+          progress,
+        );
+        if (progress === 1) {
+          await expect(salta).toBeInViewport({ ratio: 1 });
+          await expect(salta).toHaveAttribute('href', '#inflables-destacados');
+        } else if (progress === 0) {
+          await expect(mask).toHaveCSS('clip-path', initial);
+          await expect(salta).toBeHidden();
+        } else await expect(mask).not.toHaveCSS('clip-path', initial);
+        await expect(page.locator('.hero .ticket')).toBeInViewport({ ratio: 1 });
+      }
+      await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: 'instant' }));
+      await salta.click();
+      await expect(page.locator('#inflables-destacados h2')).toBeInViewport();
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+test('gallery filters preserve focus, history and unrelated parameters without autoplay', async () => {
+  const page = await regressionPage({
+    viewport: { width: 375, height: 812 },
+    reducedMotion: 'reduce',
+  });
+  try {
+    await page.goto(baseURL + 'galeria?ref=fiesta&filter=unknown');
+    const filter = (name) => page.getByRole('button', { name, exact: true });
+    await expect(filter('Todos')).toHaveAttribute('aria-pressed', 'true');
+    for (const [name, query] of [
+      ['Fotos', '&filter=photos'],
+      ['Videos', '&filter=videos'],
+      ['Todos', ''],
+    ]) {
+      const button = filter(name);
+      await button.focus();
+      await button.press('Enter');
+      await expect(page).toHaveURL(baseURL + 'galeria?ref=fiesta' + query);
+      await expect(button).toBeFocused();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('video')).toHaveCount(0);
+      await expect(page.locator('.gallery-mosaic')).toHaveCSS('animation-name', 'none');
+    }
+    await page.goBack();
+    await expect(filter('Videos')).toHaveAttribute('aria-pressed', 'true');
+    await page.goForward();
+    await expect(filter('Todos')).toHaveAttribute('aria-pressed', 'true');
+  } finally {
+    await page.close();
+  }
+});
+
+test('navbar tracks one current route after selection, history and return home', async () => {
+  const page = await regressionPage({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  try {
+    const current = page.locator('header .active, header [aria-current="page"]');
+    const checkRoute = async (href) => {
+      await expect(current).toHaveCount(1);
+      await expect(current).toHaveAttribute('href', href);
+      await expect(current).toHaveAttribute('aria-current', 'page');
+    };
+    await page.goto(baseURL + 'juegos');
+    await checkRoute('/juegos');
+    await page.locator('header a[href="/galeria"]').click();
+    await checkRoute('/galeria');
+    await page.goBack();
+    await checkRoute('/juegos');
+    await page.locator('.page-intro a[href="/"]').click();
+    await checkRoute('/');
   } finally {
     await page.close();
   }

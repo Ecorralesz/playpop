@@ -57,10 +57,10 @@ test('starting a clip pauses other playing PlayPop clips and preserves the activ
   assert.equal(pauses, 1);
 });
 
-test('homepage renders three poster-backed muted inline videos without autoplay or eager preload', async () => {
+test('homepage renders one poster-backed muted inline video without autoplay or eager preload', async () => {
   const html = await render('/src/components/home/VideoReels/VideoReels.jsx');
   const tags = html.match(/<video\b[^>]*>/g);
-  assert.equal(tags.length, 3);
+  assert.equal(tags.length, 1);
   for (const tag of tags) {
     assert.match(tag, /preload="none"/);
     assert.match(tag, /poster="[^"]+"/);
@@ -70,7 +70,11 @@ test('homepage renders three poster-backed muted inline videos without autoplay 
     assert.doesNotMatch(tag, /autoplay/i);
   }
   assert.match(html, /filter=videos/);
-  assert.match(html, /Activar sonido/);
+  assert.doesNotMatch(
+    html,
+    /Activar sonido|Abrir video directamente|controlsList|disablePictureInPicture/i,
+  );
+  assert.equal((html.match(/class="video-reels__poster"/g) || []).length, 2);
   assert.doesNotMatch(html.replace(/(?:src|href)="[^"]*"/g, ''), /WhatsApp Video/);
 });
 
@@ -83,7 +87,8 @@ const approvedTitles = [
 
 function assertGalleryCounts(html, photos, videos) {
   assert.equal((html.match(/class="gallery-card"/g) || []).length, photos);
-  assert.equal((html.match(/class="video-gallery-card"/g) || []).length, videos);
+  const items = html.match(/class="video-gallery-card"|class="video-reels__dot"/g) ?? [];
+  assert.equal(items.length, videos);
   assert.doesNotMatch(html, /Fotografía próximamente|Imagen ilustrativa|<video\b/);
   for (const title of approvedTitles) {
     if (photos) {
@@ -93,11 +98,12 @@ function assertGalleryCounts(html, photos, videos) {
   }
 }
 
-test('Todos renders exactly four real collections and six lazy video cards', async () => {
+test('Todos renders exactly four real collections and six selectable videos', async () => {
   const html = await render('/src/components/gallery/GalleryGrid/GalleryGrid.jsx', '/galeria');
   assertGalleryCounts(html, 4, 6);
   assert.match(html, /aria-pressed="true">Todos/);
-  assert.equal((html.match(/aria-label="Ver video:/g) || []).length, 6);
+  assert.equal((html.match(/aria-label="Ver video:/g) || []).length, 3);
+  assert.equal((html.match(/aria-label="Destacar video:/g) || []).length, 0);
   const photoSection = html.match(
     /<section class="gallery-grid__section" aria-labelledby="gallery-photos-heading">([\s\S]*?)<\/section>/,
   )?.[1];
@@ -109,9 +115,9 @@ test('Todos renders exactly four real collections and six lazy video cards', asy
   assert.equal((photoSection.match(/class="gallery-card"/g) || []).length, 4);
   assert.doesNotMatch(photoSection, /video-gallery-card|video-carousel/);
   assert.match(photoSection, /Momentos PlayPop/);
-  assert.equal((videoSection.match(/class="video-gallery-card"/g) || []).length, 6);
+  assert.equal((videoSection.match(/class="video-reels__dot"/g) || []).length, 6);
   assert.doesNotMatch(videoSection, /class="gallery-card"|gallery-grid__photos/);
-  assert.match(videoSection, /PlayPop en Acción|video-carousel__track/);
+  assert.match(videoSection, /PlayPop en Acción|video-reels__track/);
   assert.doesNotMatch(html, /class="gallery-grid__videos"/);
 });
 
@@ -144,7 +150,7 @@ test('Fotos renders exactly four real collections; unknown filter falls back to 
 
 test('gallery carousel exposes keyboard focus, labeled navigation and matching control targets', async () => {
   const html = await render('/src/components/gallery/GalleryGrid/GalleryGrid.jsx', '/galeria');
-  const track = html.match(/<div id="([^"]+)" class="video-carousel__track"[^>]*>/)?.[0];
+  const track = html.match(/<div id="([^"]+)" class="video-reels__track"[^>]*>/)?.[0];
   const trackId = track?.match(/id="([^"]+)"/)?.[1];
   assert.ok(trackId);
   assert.match(track, /tabindex="0"/);
@@ -158,7 +164,7 @@ test('gallery carousel exposes keyboard focus, labeled navigation and matching c
   );
   assert.match(html, /Videos anteriores/);
   assert.match(html, /Videos siguientes/);
-  assert.match(html, /<button type="button" disabled=""[^>]*>/);
+  assert.doesNotMatch(html, /<button type="button" disabled=""[^>]*>/);
 });
 
 test('approved collections retain their titles, 3/2/4/3 counts, 12 distinct photos and approval gate', async () => {

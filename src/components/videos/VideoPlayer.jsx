@@ -1,23 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { createVideoPlaybackSession, pauseOtherVideos } from '../../utils/videoPlayback';
 import './Videos.css';
 
-function VideoPlayer({ video, startOnOpen = false }) {
-  const [failed, setFailed] = useState(false);
-  const [muted, setMuted] = useState(!startOnOpen);
+function VideoPlayer({ video, startOnOpen = false, ref }) {
+  const withSound = startOnOpen && video.audioEnabled === true;
   const playerRef = useRef(null);
   const sessionRef = useRef(null);
   const [status, setStatus] = useState('idle');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const session = createVideoPlaybackSession(playerRef.current, setStatus);
     sessionRef.current = session;
-    if (startOnOpen) session.play();
+    if (startOnOpen) session.play({ withSound });
     return () => {
       session.stop();
       sessionRef.current = null;
     };
-  }, [video.src, startOnOpen]);
+  }, [video.src, startOnOpen, withSound]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: (options) => playerRef.current.focus(options),
+      playMuted: () => sessionRef.current?.play({ withSound: false }),
+    }),
+    [],
+  );
+
+  function playInline() {
+    playerRef.current.focus({ preventScroll: true });
+    sessionRef.current?.play({ withSound: false });
+  }
 
   return (
     <div className="playpop-video-player">
@@ -26,30 +39,49 @@ function VideoPlayer({ video, startOnOpen = false }) {
         data-playpop-video
         className="playpop-video-player__media"
         controls
+        tabIndex={0}
         playsInline
-        muted={!startOnOpen}
+        muted={!withSound}
         preload="none"
         poster={video.poster}
         src={video.src}
         aria-label={video.title}
         onPlay={(event) => {
+          if (event.currentTarget.paused) return;
           pauseOtherVideos(event.currentTarget);
-          setStatus('playing');
-          setFailed(false);
+          setStatus('starting');
         }}
-        onLoadStart={() => setFailed(false)}
-        onError={() => setFailed(true)}
-        onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+        onPlaying={(event) => {
+          if (!event.currentTarget.paused) setStatus('playing');
+        }}
+        onPause={(event) => {
+          if (event.currentTarget.paused) setStatus('paused');
+        }}
+        onEnded={() => setStatus('ended')}
+        onError={() => setStatus('failed')}
       >
         Tu navegador no admite videos HTML5.
       </video>
-      {status === 'blocked' && (
+      {!startOnOpen && !['starting', 'playing'].includes(status) && (
+        <button
+          type="button"
+          className="inline-play"
+          aria-label={`Reproducir video: ${video.title}`}
+          onClick={playInline}
+        >
+          <i className="bi bi-play-fill" aria-hidden="true" />
+        </button>
+      )}
+      {startOnOpen && status === 'blocked' && (
         <div className="playpop-video-player__retry">
           <p role="status">El navegador no pudo iniciar la reproducción. Pulsa Reproducir video.</p>
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => sessionRef.current?.play({ withSound: !playerRef.current.muted })}
+            onClick={() => {
+              playerRef.current.focus({ preventScroll: true });
+              sessionRef.current?.play({ withSound: !playerRef.current.muted });
+            }}
             aria-label={`Reproducir video: ${video.title}`}
           >
             <i className="bi bi-play-fill me-2" aria-hidden="true" />
@@ -57,23 +89,12 @@ function VideoPlayer({ video, startOnOpen = false }) {
           </button>
         </div>
       )}
-      <button
-        className="playpop-video-player__sound"
-        type="button"
-        onClick={() => {
-          playerRef.current.muted = !playerRef.current.muted;
-        }}
-        aria-label={`${muted ? 'Activar sonido' : 'Silenciar'}: ${video.title}`}
-      >
-        <i className={`bi ${muted ? 'bi-volume-mute' : 'bi-volume-up'}`} aria-hidden="true" />
-        {muted ? 'Activar sonido' : 'Silenciar'}
-      </button>
-      {failed && <p role="alert">No se pudo reproducir el video. Intenta abrirlo directamente.</p>}
-      <a className="playpop-video-player__fallback" href={video.src}>
-        Abrir video directamente <span className="visually-hidden">: {video.title}</span>
-      </a>
+      {(status === 'failed' || (!startOnOpen && status === 'blocked')) && (
+        <span className="playback-notice" role="status">
+          No se pudo iniciar el video. Inténtalo de nuevo.
+        </span>
+      )}
     </div>
   );
 }
-
 export default VideoPlayer;

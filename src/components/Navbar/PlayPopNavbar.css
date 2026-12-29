@@ -1,3 +1,5 @@
+/* Hallmark · theme: custom (by request) · shape: photographic · hero: poster · posture: committed · nav: existing · footer: existing */
+/* Critique: Reserve the filled navigation state for the current route. */
 .playpop-navbar {
   position: sticky;
   top: 0;
@@ -5,11 +7,12 @@
   padding-block: var(--space-2);
   background-color: var(--color-white);
   border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 0.125rem 0.75rem rgb(36 33 45 / 6%);
+  box-shadow: 0 0.125rem 0.75rem var(--navbar-shadow);
 }
 
 .playpop-navbar__container {
-  max-width: var(--layout-max-width);
+  max-width: 90rem;
+  white-space: nowrap;
 }
 
 .playpop-navbar__brand {
@@ -17,9 +20,16 @@
 }
 
 .playpop-navbar__logo {
-  width: 4rem;
-  height: 4rem;
-  object-fit: contain;
+  /* Frame the artwork inside the transparent margins of the square asset. */
+  width: clamp(6.25rem, 28vw, 8rem);
+  height: 4.7rem;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.playpop-navbar :is(.playpop-navbar__brand, .playpop-navbar__link, .navbar-toggler):focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 3px;
 }
 
 .playpop-navbar .navbar-toggler {
@@ -42,11 +52,12 @@
 .playpop-navbar .playpop-navbar__link:hover,
 .playpop-navbar .playpop-navbar__link:focus-visible {
   color: var(--color-primary-dark);
-  background-color: var(--color-primary-light);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .playpop-navbar .playpop-navbar__link.active {
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   background-color: var(--color-primary-light);
 }
 
@@ -107,5 +118,41 @@
   .playpop-navbar .playpop-navbar__whatsapp {
     margin-left: var(--space-1);
     padding-inline: var(--space-3);
+  }
+}
+.playpop-navbar .playpop-navbar__whatsapp {
+  margin-block: 0;
+  align-self: center;
+}
+@media (min-width: 992px) {
+  .playpop-navbar__whatsapp {
+    order: 2;
+  }
+  .playpop-navbar__links {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 991px) {
+  .playpop-navbar__brand {
+    margin: 0;
+  }
+  .playpop-navbar .playpop-navbar__whatsapp {
+    padding-inline: 0.65rem;
+  }
+  .playpop-navbar .navbar-collapse.show {
+    max-height: calc(100dvh - 6rem);
+    overflow: auto;
+  }
+}
+.playpop-navbar[data-compact='true'] {
+  transform: translateY(-0.6rem);
+}
+.playpop-navbar[data-compact='true'] .playpop-navbar__logo {
+  transform: translateY(0.25rem) scale(0.82);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playpop-navbar,
+  .playpop-navbar__logo {
+    transition: transform 0.3s ease;
   }
 }

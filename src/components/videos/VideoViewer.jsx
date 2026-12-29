@@ -1,8 +1,10 @@
 import { Modal } from 'react-bootstrap';
 import VideoPlayer from './VideoPlayer';
 import { getAdjacentVideo } from '../../utils/videoPlayback';
+import ReelControls from '../home/VideoReels/ReelControls';
 
 function VideoViewer({ video, videos = [], onSelect, onClose }) {
+  const story = video?.story;
   const index = videos.findIndex((item) => item.id === video?.id);
   const hasNavigation = index >= 0 && videos.length > 1 && Boolean(onSelect);
   const navigate = (direction) => {
@@ -15,7 +17,8 @@ function VideoViewer({ video, videos = [], onSelect, onClose }) {
       show={Boolean(video)}
       onHide={onClose}
       centered
-      size="lg"
+      className="cinema"
+      scrollable
       aria-labelledby="video-viewer-title"
       onKeyDown={(event) => {
         if (!hasNavigation || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -28,31 +31,33 @@ function VideoViewer({ video, videos = [], onSelect, onClose }) {
       }}
     >
       <Modal.Header closeButton closeLabel="Cerrar video">
-        <Modal.Title id="video-viewer-title">{video?.title}</Modal.Title>
+        <div>
+          <span className="cinema__eyebrow">MOMENTOS PLAYPOP</span>
+          <Modal.Title as="h2" id="video-viewer-title" aria-live="polite">
+            {story ? (
+              <>
+                {story.lead} <span>{story.accent}</span>
+              </>
+            ) : (
+              video?.title
+            )}
+          </Modal.Title>
+          {story && <p className="cinema__caption">{story.caption}</p>}
+        </div>
       </Modal.Header>
       <Modal.Body className="playpop-video-viewer">
         {video && <VideoPlayer video={video} startOnOpen />}
         {video && hasNavigation && (
-          <div className="playpop-video-viewer__navigation">
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={() => navigate(-1)}
-              aria-label="Video anterior"
-            >
-              <i className="bi bi-chevron-left" aria-hidden="true" />
-            </button>
-            <p className="mb-0" role="status" aria-live="polite">
-              {index + 1} / {videos.length}
-            </p>
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={() => navigate(1)}
-              aria-label="Video siguiente"
-            >
-              <i className="bi bi-chevron-right" aria-hidden="true" />
-            </button>
+          <div className="video-reels">
+            <ReelControls
+              viewer
+              reels={videos}
+              index={index}
+              select={(next) => onSelect(videos[next])}
+            />
+            <span className="visually-hidden" role="status">
+              {index + 1} de {videos.length}. {video.title}
+            </span>
           </div>
         )}
       </Modal.Body>

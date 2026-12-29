@@ -27,21 +27,20 @@ create separate H.264/AAC delivery copies at the existing resolution with a lowe
 bitrate and fast-start metadata, after visual comparison and approval. Avoid
 upscaling or cropping originals. `.19` is the largest potential optimization target.
 
-Featured clips are `.38` (outdoor inflatables), `.12` (ball-pit activity), and `.31`
-(inflatable game). The selection uses visible footage and offers three exact 9:16
-clips with varied subjects. Generic titles are centralized in `src/data/videos.js`.
-
 ## Playback and delivery
 
-- Homepage: three vertical cards, touch scrolling, keyboard-scrollable track, and
-  previous/next navigation. Reduced motion disables smooth navigation and snapping.
-- Native video controls provide play/pause, seeking, and fullscreen where supported.
-  A separate sound toggle ensures mute/unmute is available on mobile too.
-- Homepage clips start muted and do not autoplay. Opening a gallery thumbnail
-  starts only that viewer clip, trying audio first and then muted playback if
-  necessary. Both attempts handle rejected play promises; a visible Play button
-  remains available if both fail. All players retain `playsInline` and
-  `preload="none"`. Asset imports emit URLs rather than inlining MP4 contents.
+- The homepage and gallery share a six-video carousel. Arrows and progress
+  segments browse without starting playback. Titles are plain text.
+- On the homepage, pressing play on any visible card features that clip and
+  starts it muted inline. Initial rendering never requests playback.
+- Gallery posters open the viewer. Only a literal `audioEnabled: true` in
+  `src/data/videos.js` requests sound. Missing or malformed settings start muted.
+  Clips 2, 3, 4 and 6 appear to be event recordings. Clips 1 and 5 have edited
+  posters and remain muted pending CEO confirmation of promotional use.
+- Native controls provide play, pause, seeking, volume and fullscreen where supported.
+  The viewer uses native audio controls only. If sound is blocked the player retries muted.
+  A failed muted request leaves an explicit play control available.
+  All players retain `playsInline` and `preload="none"`.
 - Gallery initially mounts only lazy poster images. A video element mounts only when
   its viewer opens. React Bootstrap Modal provides Escape handling, focus trapping,
   and focus restoration. Viewer next/previous buttons and keyboard arrows select
@@ -58,8 +57,8 @@ clips with varied subjects. Generic titles are centralized in `src/data/videos.j
   videos. Todos separates the landscape photo grid (Momentos PlayPop) from a
   horizontal video carousel (PlayPop en Acción). Fotos shows only the four
   collections; Videos shows a dedicated responsive grid of six reels, capped at
-  16rem card widths. Carousel buttons and keyboard arrows scroll by one card, with
-  disabled controls at the boundaries and native touch scrolling on mobile. The homepage photo preview reuses the same approved collections.
+  16rem card widths. Carousel navigation wraps in both directions.
+  The homepage photo preview reuses the same approved collections.
   Placeholder records are excluded from public rendering.
 
 ## Validation

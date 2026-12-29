@@ -1,6 +1,6 @@
-import './Videos.css';
+import VideoPoster from './VideoPoster';
 
-function VideoGalleryCard({ video, onOpen }) {
+function VideoGalleryCard({ video, onOpen, featured }) {
   return (
     <button
       className="video-gallery-card"
@@ -8,14 +8,7 @@ function VideoGalleryCard({ video, onOpen }) {
       onClick={() => onOpen(video)}
       aria-label={`Ver video: ${video.title}`}
     >
-      <span className="video-gallery-card__visual">
-        <img src={video.poster} alt="" loading="lazy" width="576" height="1024" />
-        <span className="video-gallery-card__play" aria-hidden="true">
-          <i className="bi bi-play-fill" />
-        </span>
-      </span>
-      <span className="video-gallery-card__title">{video.title}</span>
-      <span className="video-gallery-card__action">Ver video</span>
+      <VideoPoster video={video} featured={featured} />
     </button>
   );
 }

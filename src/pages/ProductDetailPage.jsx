@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { businessRules } from '../data/businessRules';
 import { formatColones, gameTierLabels, getInflatablePrice, pricing } from '../data/pricing';
 import { getProductBySlug } from '../data/products';
+import SnackQuantity from '../components/catalog/SnackQuantity';
 import { getQuotationUrl } from '../config/contact';
 import '../components/catalog/ProductDetail/ProductDetail.css';
 
@@ -36,6 +37,8 @@ function ProductDetailPage() {
 
 function ProductDetails({ product }) {
   const [selectedHours, setSelectedHours] = useState(pricing.standardRentalHours);
+  const isSnack = product.category === 'snack';
+  const [quantity, setQuantity] = useState(String(pricing.snacks.minimumQuantity));
   const isInflatable = product.category === 'inflatable';
   const selectedPrice = isInflatable
     ? getInflatablePrice(product.id, selectedHours)
@@ -45,14 +48,26 @@ function ProductDetails({ product }) {
     product.category === 'game'
       ? pricing.additionalHour[product.tier === 'standard' ? 'courtesy' : product.tier]
       : null;
-  const quoteUrl = getQuotationUrl({ name: product.name, hours: duration, price: selectedPrice });
+  const quoteUrl = getQuotationUrl({
+    name: product.name,
+    hours: duration,
+    price: selectedPrice,
+    quantity: isSnack ? quantity : undefined,
+  });
   return (
     <section className="product-detail">
       <Container>
-        <Row className="g-5 align-items-start">
-          <Col lg={6}>
+        <Link
+          className="detail-return"
+          to={isSnack ? '/servicios' : isInflatable ? '/inflables' : '/juegos'}
+        >
+          <i className="bi bi-arrow-left" aria-hidden="true" /> Volver al catálogo
+        </Link>
+        <Row className="g-4 align-items-start">
+          <Col lg={6} className="product-detail__visual">
             <img
               className={`product-detail__image${product.imageFit === 'contain' ? ' product-detail__image--contain' : ''}`}
+              fetchPriority="high"
               src={product.image}
               alt={product.imageAlt}
             />
@@ -60,7 +75,7 @@ function ProductDetails({ product }) {
           <Col lg={6}>
             <p className="product-detail__eyebrow">
               {categoryNames[product.category]}
-              {product.tier ? ` · ${gameTierLabels[product.tier]}` : ''}
+              {product.tier ? ` / ${gameTierLabels[product.tier]}` : ''}
             </p>
             <h1>{product.name}</h1>
             {product.badge && (
@@ -109,10 +124,22 @@ function ProductDetails({ product }) {
                 <dd>{product.ageRestriction ?? 'Por confirmar'}</dd>
               </div>
             </dl>
-            {product.minimumQuantity && (
-              <p>
-                <strong>Cantidad mínima:</strong> {product.minimumQuantity} unidades
-              </p>
+            {isSnack && <SnackQuantity value={quantity} onChange={setQuantity} />}
+            {quoteUrl ? (
+              <a
+                className="product-detail__whatsapp"
+                href={quoteUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Cotizar ${product.name} por WhatsApp`}
+              >
+                <i className="bi bi-whatsapp" aria-hidden="true" />
+                Cotizar por WhatsApp
+              </a>
+            ) : (
+              <button type="button" className="btn btn-secondary" disabled>
+                Cotizar por WhatsApp
+              </button>
             )}
             {product.preparation && (
               <>
@@ -151,18 +178,8 @@ function ProductDetails({ product }) {
             </p>
             {isInflatable && product.installationIncluded && <p>{businessRules.installation}</p>}
             <p>{businessRules.reservation.deposit}</p>
-            <p>{businessRules.reservation.balance}</p>
+            {!isSnack && <p>{businessRules.reservation.balance}</p>}
             <p>Enviar un mensaje por WhatsApp no confirma disponibilidad ni reservación.</p>
-            <a
-              className="product-detail__whatsapp"
-              href={quoteUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Cotizar ${product.name} por WhatsApp`}
-            >
-              <i className="bi bi-whatsapp" aria-hidden="true" />
-              Cotizar por WhatsApp
-            </a>
           </Col>
         </Row>
       </Container>

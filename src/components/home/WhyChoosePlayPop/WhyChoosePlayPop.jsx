@@ -1,31 +1,24 @@
-import { Col, Container, Row } from 'react-bootstrap';
-
-import BenefitCard from '../../common/BenefitCard/BenefitCard';
-import SectionHeader from '../../common/SectionHeader/SectionHeader';
-import playPopBenefits from '../../../data/playPopBenefits';
+import { businessRules } from '../../../data/businessRules';
 import './WhyChoosePlayPop.css';
-
-function WhyChoosePlayPop() {
+const { reservation, transportation, installation } = businessRules;
+export default function WhyChoosePlayPop() {
   return (
-    <section className="why-choose-playpop" aria-labelledby="why-choose-playpop-heading">
-      <Container className="why-choose-playpop__container">
-        <SectionHeader
-          eyebrow="Confianza para tu evento"
-          title="¿Por qué elegir PlayPop?"
-          description="Queremos que organizar tu celebración sea más sencillo, claro y confiable desde el primer contacto."
-          headingId="why-choose-playpop-heading"
-        />
-
-        <Row className="g-4">
-          {playPopBenefits.map((benefit) => (
-            <Col className="d-flex" key={benefit.id} md={6} lg={3}>
-              <BenefitCard benefit={benefit} />
-            </Col>
-          ))}
-        </Row>
-      </Container>
+    <section className="scene booking">
+      <h2>Antes de reservar</h2>
+      <dl>
+        <dt>Reserva y pago</dt>
+        <dd>
+          {reservation.deposit} Puedes pagar por SINPE Móvil. Si alquilas equipo,{' '}
+          {reservation.balance.charAt(0).toLowerCase() + reservation.balance.slice(1)}{' '}
+          {reservation.notice}
+        </dd>
+        <dt>Cobertura</dt>
+        <dd>{transportation.coverageAreas.join('. ')}.</dd>
+        <dt>Transporte e instalación</dt>
+        <dd>
+          {transportation.notice} {installation}
+        </dd>
+      </dl>
     </section>
   );
 }
-
-export default WhyChoosePlayPop;

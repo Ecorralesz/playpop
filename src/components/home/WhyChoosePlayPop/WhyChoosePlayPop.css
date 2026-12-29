@@ -1,14 +1,12 @@
-.why-choose-playpop {
-  padding-block: var(--space-7);
-  background-color: var(--color-background);
+.booking dl {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
 }
-
-.why-choose-playpop__container {
-  max-width: var(--layout-max-width);
+.booking :is(dt, dd) {
+  border-top: 1px solid var(--color-border);
+  padding-block: 1.5rem;
 }
-
-@media (min-width: 992px) {
-  .why-choose-playpop {
-    padding-block: var(--space-8);
-  }
+.booking dt {
+  color: var(--color-primary-dark);
 }

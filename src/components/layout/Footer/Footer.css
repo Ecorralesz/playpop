@@ -242,3 +242,10 @@
     transform: none;
   }
 }
+.playpop-footer {
+  border-top: 0.45rem solid var(--color-secondary);
+}
+.playpop-footer .playpop-footer__inner {
+  max-width: 86rem;
+  padding-block: 4rem 2rem;
+}

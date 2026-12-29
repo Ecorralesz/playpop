@@ -1,3 +1,4 @@
+import '../../../styles/catalogs.css';
 import { Container } from 'react-bootstrap';
 import CardGrid from '../../common/CardGrid/CardGrid';
 import PackageCard from '../../common/PackageCard/PackageCard';
@@ -14,7 +15,7 @@ function PackagesGrid() {
         <SectionHeader
           eyebrow="Combinaciones para celebrar"
           title="Nuestros paquetes"
-          description="Combina inflables y juegos durante 3 horas. Consulta el precio y contenido de cada paquete; Feria PlayPop se cotiza a medida."
+          description="Combina inflables y juegos durante 3 horas. Consulta el precio y contenido de cada paquete. Feria PlayPop se cotiza a medida."
           headingId="packages-grid-heading"
         />
         <aside className="packages-grid__notice">
@@ -26,7 +27,7 @@ function PackagesGrid() {
         </aside>
         <CardGrid columns={3}>
           {packages.map((item) => (
-            <PackageCard key={item.id} packageData={item} />
+            <PackageCard key={item.id} packageData={item} quote />
           ))}
         </CardGrid>
         <div className="mt-5">
@@ -39,7 +40,7 @@ function PackagesGrid() {
         </div>
         <CardGrid columns={2}>
           {getProductsByCategory('inflatable').map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} quote />
           ))}
         </CardGrid>
       </Container>
